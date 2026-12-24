@@ -7,45 +7,43 @@ cp .env.example .env
 ```
 
 ## Устанавливаем переменные окружения
-### Указываем свободные порты для следующих директив:
+### Указываем свободные порты:
 ```
 APP_PORT=
-FORWARD_DB_PORT=
-FORWARD_REDIS_PORT=
+```
+
+## Запускаем docker контейнеры
+```bash
+docker compose up -d --build
 ```
 
 ## Устанавливаем бекэнд зависимости
 ```bash
-./vendor/bin/sail composer install
-```
-
-
-## Запускаем docker контейнеры
-```bash
-./vendor/bin/sail up -d 
+docker compose exec php-fpm composer install
 ```
 
 ## Выполняем команду
 ```bash
-./vendor/bin/sail php artisan key:generate &&
-./vendor/bin/sail php artisan storage:link &&
-./vendor/bin/sail php artisan migrate --seed
+docker compose exec php-fpm php artisan key:generate &&
+docker compose exec php-fpm php artisan jwt:secret &&
+docker compose exec php-fpm php artisan storage:link &&
+docker compose exec php-fpm php artisan migrate --seed
 ```
 
 ## Запуск статического анализа кода
 ### Phpstan
 ```bash
-./vendor/bin/sail composer analyse
+docker compose exec php-fpm composer analyse
 ```
 ### Cs-fixer
 ```bash
-./vendor/bin/sail composer cs-fixer:check
+docker compose exec php-fpm composer cs-fixer:check
 ```
 ```bash
-./vendor/bin/sail composer cs-fixer:fix
+docker compose exec php-fpm composer cs-fixer:fix
 ```
 
 ### Запуск тестов
 ```bash
-./vendor/bin/sail artisan test
+docker compose exec php-fpm php artisan test
 ```
